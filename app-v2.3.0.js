@@ -1085,6 +1085,9 @@ function setupEventListeners() {
     document.getElementById('filterStock').addEventListener('change', () => {
         renderDividendLogsTable();
     });
+    for (const id of ['filterDividendYear', 'filterDividendMonth']) {
+        document.getElementById(id)?.addEventListener('change', renderDividendLogsTable);
+    }
     document.getElementById('sortDividend').addEventListener('change', () => {
         renderDividendLogsTable();
     });
@@ -1439,6 +1442,18 @@ function populatePortfolioSelect(selectId, accountId = null) {
 }
 
 function populateFilterSelects() {
+    const yearSelect = document.getElementById('filterDividendYear');
+    if (yearSelect) {
+        const previous = yearSelect.value;
+        const years = new Set(state.dividendLogs.map(log => String(log.date || '').slice(0, 4))
+            .filter(year => /^\d{4}$/.test(year)));
+        yearSelect.replaceChildren(new Option('전체 연도', ''));
+        for (const year of [...years].sort().reverse()) {
+            yearSelect.add(new Option(year + '년', year));
+        }
+        if (years.has(previous)) yearSelect.value = previous;
+    }
+
     const filterAccount = document.getElementById('filterAccount');
     const filterStock = document.getElementById('filterStock');
     
@@ -2621,7 +2636,13 @@ function renderDividendLogsTable() {
     const sortDividend = document.getElementById('sortDividend') ? document.getElementById('sortDividend').value : 'date-desc';
 
     // Filter logs
+    const year = document.getElementById('filterDividendYear')?.value || '';
+    const month = document.getElementById('filterDividendMonth')?.value || '';
     let filteredLogs = state.dividendLogs.filter(log => {
+        const date = String(log.date || '');
+        if (year && date.slice(0, 4) !== year) return false;
+        if (month && date.slice(5, 7) !== month) return false;
+
         const isEtc = log.portfolioId && log.portfolioId.startsWith('etc-');
         let accountId = '';
         if (isEtc) {
