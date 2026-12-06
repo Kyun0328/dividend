@@ -22,6 +22,73 @@
     <!-- Google Identity Services & GAPI for Cloud Sync -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="https://apis.google.com/js/api.js" async defer></script>
+    <style>
+        .receipt-filters {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: .75rem;
+            margin-bottom: 1rem;
+        }
+        .receipt-filters .form-group { min-width: 0; margin: 0; }
+        #tab-dividends th, #tab-dividends td { padding: .7rem .6rem; overflow-wrap: anywhere; }
+        #tab-dividends th { word-break: keep-all; }
+        #tab-dividends td:nth-child(n+4):nth-child(-n+7) { text-align: right; font-variant-numeric: tabular-nums; }
+        #modalDividend { z-index: 1100; padding: .75rem; }
+        #modalDividend .modal-content {
+            width: min(100%, 38rem);
+            max-height: calc(100vh - 1.5rem);
+            max-height: calc(100dvh - 1.5rem);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        #formDividend .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #formDividend .receipt-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #formDividend .form-group, #formDividend input, #formDividend select { min-width: 0; }
+        @media (max-width: 760px) {
+            main:has(#tab-dividends.active) { min-width: 0; padding: 1rem .75rem 5rem; }
+            main:has(#tab-dividends.active) > header { flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+            #tab-dividends .panel { padding: .85rem; }
+            #tab-dividends .panel-header { flex-wrap: wrap; gap: .5rem; }
+            .receipt-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .receipt-filters .form-group:last-child { grid-column: 1 / -1; }
+            #tab-dividends .table-responsive { border: 0; overflow: visible; }
+            #tab-dividends table, #dividendLogsTableBody { display: block; }
+            #tab-dividends thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            #dividendLogsTableBody tr {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: .6rem .75rem;
+                padding: .85rem;
+                margin-bottom: .7rem;
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+            }
+            #tab-dividends td { padding: 0; border: 0; min-width: 0; }
+            #tab-dividends td[colspan], #tab-dividends td:nth-child(3), #tab-dividends td:nth-child(8) { grid-column: 1 / -1; }
+            #tab-dividends td:nth-child(2) { text-align: right; }
+            #tab-dividends td:nth-child(3) { padding-bottom: .5rem; border-bottom: 1px solid var(--border-color); }
+            #tab-dividends td:nth-child(n+4):nth-child(-n+7) { text-align: left; }
+            #tab-dividends td:nth-child(n+4):nth-child(-n+7)::before {
+                display: block; color: var(--text-secondary); font-size: .75rem; margin-bottom: .2rem;
+            }
+            #tab-dividends td:nth-child(4)::before { content: "세전 수령액"; }
+            #tab-dividends td:nth-child(5)::before { content: "세전 원화 확정액"; }
+            #tab-dividends td:nth-child(6)::before { content: "원천징수 세금"; }
+            #tab-dividends td:nth-child(7)::before { content: "세후 원화 확정액"; }
+            #tab-dividends .action-btns { justify-content: flex-end; }
+            #tab-dividends .btn-table-icon { width: 44px; height: 44px; }
+        }
+        @media (max-width: 540px) {
+            #modalDividend .modal-content { padding: 1rem; gap: 1rem; }
+            #formDividend .form-row { gap: 0 .65rem; }
+            #formDividend .form-row:first-child { grid-template-columns: minmax(0, 1fr); }
+            #formDividend .receipt-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #formDividend .receipt-amounts > :last-child { grid-column: 1 / -1; }
+            #formDividend .form-group { margin-bottom: .8rem; }
+            #formDividend input, #formDividend select { font-size: 16px; min-height: 44px; }
+            #formDividend .action-btns > button { flex: 1; min-height: 44px; }
+        }
+    </style>
 </head>
 <body data-theme="dark">
 
@@ -438,25 +505,25 @@
                     <div class="panel-header">
                         <span class="panel-title"><i data-lucide="coins"></i> 실제 배당 수령 내역</span>
                         <button class="btn btn-primary" id="btnAddDividend">
-                            <i data-lucide="plus"></i> 배당 수령 기록
+                            <i data-lucide="plus"></i> 수령 기록 추가
                         </button>
                     </div>
                     <div class="panel-body">
                         <!-- 테이블 필터 및 정렬 섹션 -->
-                        <div class="table-filters" style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
-                            <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 160px;">
+                        <div class="receipt-filters">
+                            <div class="form-group">
                                 <label for="filterAccount" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem;">계좌 필터</label>
                                 <select id="filterAccount" style="padding: 0.5rem 0.75rem; font-size: 0.85rem; border-radius: 8px;">
                                     <option value="">전체 계좌</option>
                                 </select>
                             </div>
-                            <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 160px;">
+                            <div class="form-group">
                                 <label for="filterStock" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem;">종목 필터</label>
                                 <select id="filterStock" style="padding: 0.5rem 0.75rem; font-size: 0.85rem; border-radius: 8px;">
                                     <option value="">전체 종목</option>
                                 </select>
                             </div>
-                            <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 160px;">
+                            <div class="form-group">
                                 <label for="sortDividend" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem;">정렬 기준</label>
                                 <select id="sortDividend" style="padding: 0.5rem 0.75rem; font-size: 0.85rem; border-radius: 8px;">
                                     <option value="date-desc">날짜 최신순 (기본)</option>
@@ -909,18 +976,18 @@
                     </div>
                 </div>
 
-                <div class="form-row">
+                <div class="form-row receipt-amounts">
                     <div class="form-group">
                         <label for="dividendAmountNet">세후 수령액</label>
-                        <input type="number" id="dividendAmountNet" step="any" placeholder="0">
+                        <input type="number" id="dividendAmountNet" inputmode="decimal" step="any" placeholder="0">
                     </div>
                     <div class="form-group">
                         <label for="dividendTax">원천징수 세금</label>
-                        <input type="number" id="dividendTax" step="any" placeholder="0" min="0">
+                        <input type="number" id="dividendTax" inputmode="decimal" step="any" placeholder="0" min="0">
                     </div>
                     <div class="form-group">
                         <label for="dividendAmount">세전 수령액</label>
-                        <input type="number" id="dividendAmount" step="any" placeholder="0" required min="0.01">
+                        <input type="number" id="dividendAmount" inputmode="decimal" step="any" placeholder="0" required min="0.01">
                     </div>
                 </div>
 
@@ -928,7 +995,7 @@
                     <label for="dividendExchangeRate">적용 환율 (달러/원)</label>
                     <div style="display: flex; gap: 0.5rem; align-items: center;">
                         <div class="input-with-suffix" style="flex: 1;">
-                            <input type="number" id="dividendExchangeRate" step="any" placeholder="배당일 기준 자동 조회됨">
+                            <input type="number" id="dividendExchangeRate" inputmode="decimal" step="any" placeholder="배당일 기준 자동 조회됨">
                             <span class="input-suffix">원</span>
                         </div>
                         <button type="button" id="btnRefreshExchangeRate" class="btn btn-secondary" style="padding: 0.5rem 0.75rem; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0;" title="해당 날짜의 환율 재조회">
@@ -1175,5 +1242,27 @@
     <!-- Core App Logic -->
     <script src="data-core.js?v=2.1.1"></script>
         <script src="app-v2.3.0.js?v=2.3.0"></script>
+    <script>
+        // Apply list filters after the existing new-record handler resets the form.
+        document.getElementById('tab-dividends').addEventListener('click', event => {
+            if (!event.target.closest('#btnAddDividend')) return;
+            const stockId = document.getElementById('filterStock').value;
+            const accountId = document.getElementById('filterAccount').value ||
+                (stockId.startsWith('etc-') ? stockId.slice(4) :
+                    state.portfolio.find(stock => stock.id === stockId)?.accountId);
+            if (!accountId) return;
+
+            const account = document.getElementById('dividendAccountSelect');
+            account.value = accountId;
+            if (!account.value) return;
+            account.dispatchEvent(new Event('change'));
+
+            const stock = document.getElementById('dividendStock');
+            if (stockId && Array.from(stock.options).some(option => option.value === stockId)) {
+                stock.value = stockId;
+                stock.dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
 </body>
 </html>
