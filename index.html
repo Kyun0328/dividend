@@ -25,7 +25,7 @@
     <style>
         .receipt-filters {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) repeat(2, minmax(0, .8fr)) minmax(0, 1.2fr);
             gap: .75rem;
             margin-bottom: 1rem;
         }
@@ -521,6 +521,30 @@
                                 <label for="filterStock" style="font-size: 0.75rem; font-weight: 600; margin-bottom: 0.25rem;">종목 필터</label>
                                 <select id="filterStock" style="padding: 0.5rem 0.75rem; font-size: 0.85rem; border-radius: 8px;">
                                     <option value="">전체 종목</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="filterDividendYear">수령 연도</label>
+                                <select id="filterDividendYear">
+                                    <option value="">전체 연도</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="filterDividendMonth">수령 월</label>
+                                <select id="filterDividendMonth">
+                                    <option value="">전체 월</option>
+                                    <option value="01">1월</option>
+                                    <option value="02">2월</option>
+                                    <option value="03">3월</option>
+                                    <option value="04">4월</option>
+                                    <option value="05">5월</option>
+                                    <option value="06">6월</option>
+                                    <option value="07">7월</option>
+                                    <option value="08">8월</option>
+                                    <option value="09">9월</option>
+                                    <option value="10">10월</option>
+                                    <option value="11">11월</option>
+                                    <option value="12">12월</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -1241,7 +1265,7 @@
 
     <!-- Core App Logic -->
     <script src="data-core.js?v=2.1.1"></script>
-        <script src="app-v2.3.0.js?v=2.3.0"></script>
+        <script src="app-v2.3.0.js?v=receipt-period-1"></script>
     <script>
         // Apply list filters after the existing new-record handler resets the form.
         document.getElementById('tab-dividends').addEventListener('click', event => {
